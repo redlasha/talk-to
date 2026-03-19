@@ -17,9 +17,25 @@ Korean voice MCP server for Claude Code.
 ## System Dependencies
 
 ```bash
-sudo apt install sox libsox-fmt-all
+# Linux
+sudo apt install sox libsox-fmt-all cmake git
 pip install edge-tts
+
+# Windows
+pip install edge-tts
+winget install Kitware.CMake    # cmake for whisper.cpp build
+winget install NVIDIA.CUDA      # GPU acceleration (NVIDIA GPU 필요)
 ```
+
+## Whisper STT Setup
+
+```bash
+npx @redlasha/talk-to whisper-setup   # clone, build, download model
+npx @redlasha/talk-to whisper-start   # start server on port 2022
+```
+
+- GPU 빌드에는 CUDA Toolkit 필요 (드라이버만으로는 부족)
+- Windows: `winget install NVIDIA.CUDA` 후 새 터미널에서 실행
 
 ## Development
 

@@ -12,7 +12,8 @@ const DEFAULT_MODEL = "medium";
 function getEnvWithCuda(): NodeJS.ProcessEnv {
   const cudaPath = findCudaPath();
   if (cudaPath) {
-    return { ...process.env, PATH: `${cudaPath}:${process.env.PATH}` };
+    const sep = isWindows ? ";" : ":";
+    return { ...process.env, PATH: `${cudaPath}${sep}${process.env.PATH}` };
   }
   return process.env;
 }
@@ -58,24 +59,34 @@ function findCudaPath(): string | null {
   } catch {}
 
   // Check common CUDA install locations
-  const candidates = [
-    "/usr/local/cuda/bin",
-    "/usr/local/cuda-12/bin",
-    "/usr/local/cuda-12.6/bin",
-    "/usr/local/cuda-11/bin",
-  ];
-  for (const dir of candidates) {
-    if (existsSync(join(dir, "nvcc"))) {
-      return dir;
-    }
+  const candidates: string[] = [];
+
+  if (isWindows) {
+    // Windows: scan Program Files for any installed CUDA version
+    const cudaBase = "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA";
+    try {
+      const { readdirSync } = require("node:fs");
+      const versions = readdirSync(cudaBase) as string[];
+      // Sort descending to prefer newest version
+      versions.sort().reverse();
+      for (const ver of versions) {
+        candidates.push(join(cudaBase, ver, "bin"));
+      }
+    } catch {}
+  } else {
+    candidates.push(
+      "/usr/local/cuda/bin",
+      "/usr/local/cuda-12/bin",
+      "/usr/local/cuda-12.6/bin",
+      "/usr/local/cuda-11/bin",
+    );
   }
 
-  // Windows
-  if (isWindows) {
-    try {
-      const out = execSync("where nvcc", { stdio: "pipe", encoding: "utf-8" });
-      if (out.trim()) return "";
-    } catch {}
+  const nvccName = isWindows ? "nvcc.exe" : "nvcc";
+  for (const dir of candidates) {
+    if (existsSync(join(dir, nvccName))) {
+      return dir;
+    }
   }
 
   return null;
@@ -121,6 +132,14 @@ export async function whisperSetup(model: string = DEFAULT_MODEL): Promise<void>
     console.log("  NVIDIA GPU 감지 — CUDA 빌드");
   } else {
     console.log("  GPU 없음 — CPU 빌드 (속도가 느릴 수 있습니다)");
+    if (isWindows) {
+      console.log("  💡 NVIDIA GPU가 있다면 CUDA Toolkit을 설치하세요:");
+      console.log("     winget install NVIDIA.CUDA");
+      console.log("     설치 후 새 터미널에서 다시 실행하세요.");
+    } else {
+      console.log("  💡 NVIDIA GPU가 있다면 CUDA Toolkit을 설치하세요:");
+      console.log("     https://developer.nvidia.com/cuda-downloads");
+    }
   }
   const env = cuda ? getEnvWithCuda() : process.env;
   run(`cmake -B build ${cmakeFlags}`.trim(), WHISPER_DIR, env);

@@ -42,6 +42,21 @@ Requires `git` and `cmake`. Auto-detects NVIDIA GPU for CUDA build.
 
 > **GPU acceleration is strongly recommended.** Without GPU, STT takes 5-10s per utterance. With GPU, under 1 second.
 
+**Prerequisites:**
+
+| Tool | Install (Windows) | Install (Linux) | Install (macOS) |
+|------|-------------------|-----------------|-----------------|
+| `git` | `winget install Git.Git` | `sudo apt install git` | `brew install git` |
+| `cmake` | `winget install Kitware.CMake` | `sudo apt install cmake` | `brew install cmake` |
+| CUDA Toolkit (GPU) | `winget install NVIDIA.CUDA` | [NVIDIA docs](https://developer.nvidia.com/cuda-downloads) | N/A |
+
+> **Windows GPU 사용자:** NVIDIA GPU가 있어도 CUDA Toolkit이 별도로 설치되어 있어야 GPU 빌드가 가능합니다.
+> 드라이버만으로는 부족하며, `nvcc` 컴파일러가 포함된 CUDA Toolkit을 설치하세요.
+> ```powershell
+> winget install NVIDIA.CUDA
+> ```
+> 설치 후 새 터미널을 열어야 PATH가 반영됩니다.
+
 <details>
 <summary>Manual setup</summary>
 
@@ -65,6 +80,7 @@ cmake --build build --config Release
 
 **Windows:**
 ```powershell
+# GPU 빌드 시 CUDA Toolkit 필요: winget install NVIDIA.CUDA
 git clone https://github.com/ggerganov/whisper.cpp; cd whisper.cpp
 cmake -B build -DGGML_CUDA=ON    # omit -DGGML_CUDA=ON if no NVIDIA GPU
 cmake --build build --config Release
