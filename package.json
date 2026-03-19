@@ -1,6 +1,6 @@
 {
-  "name": "talk-to",
-  "version": "0.1.0",
+  "name": "@redlasha/talk-to",
+  "version": "0.1.2",
   "description": "Korean voice MCP server for Claude Code - STT/TTS with local Whisper + Edge TTS",
   "type": "module",
   "main": "dist/cli.js",

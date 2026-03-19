@@ -6,7 +6,7 @@ export const isMac = platform() === "darwin";
 export function getInstallHint(pkg: string): string {
   switch (pkg) {
     case "sox":
-      if (isWindows) return "Install: choco install sox  OR  scoop install sox";
+      if (isWindows) return "No install needed — Windows uses PowerShell for audio";
       if (isMac) return "Install: brew install sox";
       return "Install: sudo apt install sox libsox-fmt-all";
     case "edge-tts":

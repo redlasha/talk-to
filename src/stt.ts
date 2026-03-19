@@ -11,17 +11,29 @@ async function transcribeLocal(audioBuffer: Buffer): Promise<string> {
   formData.append("language", "ko");
   formData.append("response_format", "json");
 
-  const response = await fetch(`${WHISPER_URL}/inference`, {
-    method: "POST",
-    body: formData,
-  });
+  // Try OpenAI-compatible endpoint first (/v1/audio/transcriptions),
+  // then fall back to whisper.cpp native endpoint (/inference)
+  const endpoints = [
+    `${WHISPER_URL}/v1/audio/transcriptions`,
+    `${WHISPER_URL}/inference`,
+  ];
 
-  if (!response.ok) {
-    throw new Error(`Local Whisper error: ${response.status} ${response.statusText}`);
+  let lastError: Error | null = null;
+  for (const url of endpoints) {
+    try {
+      const response = await fetch(url, { method: "POST", body: formData });
+      if (!response.ok) {
+        lastError = new Error(`Whisper error: ${response.status} ${response.statusText}`);
+        continue;
+      }
+      const data = await response.json() as { text?: string };
+      return (data.text ?? "").trim();
+    } catch (err) {
+      lastError = err as Error;
+    }
   }
 
-  const data = await response.json() as { text?: string };
-  return (data.text ?? "").trim();
+  throw lastError ?? new Error("Local Whisper: all endpoints failed");
 }
 
 async function transcribeGroq(audioBuffer: Buffer): Promise<string> {

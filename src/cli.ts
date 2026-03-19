@@ -5,6 +5,7 @@ import { checkSox, recordAudio } from "./audio.js";
 import { checkEdgeTts, speak } from "./tts.js";
 import { transcribe } from "./stt.js";
 import { VOICES } from "./types.js";
+import { whisperSetup, whisperStart } from "./whisper-setup.js";
 
 const command = process.argv[2];
 
@@ -96,22 +97,36 @@ function printHelp() {
   console.log(`talk-to - Korean voice MCP server for Claude Code
 
 Usage:
-  talk-to mcp     Start MCP server (for Claude Code)
-  talk-to check   Check system dependencies
-  talk-to setup   Print .mcp.json configuration
-  talk-to test    Quick mic → STT → TTS test
-  talk-to help    Show this help
+  talk-to mcp            Start MCP server (for Claude Code)
+  talk-to whisper-setup   Install whisper.cpp + model (~1.5GB)
+  talk-to whisper-start   Start whisper.cpp server (port 2022)
+  talk-to check           Check system dependencies
+  talk-to setup           Print .mcp.json configuration
+  talk-to test            Quick mic → STT → TTS test
+  talk-to help            Show this help
 
-System dependencies:
-  sudo apt install sox libsox-fmt-all
-  pip install edge-tts
-  GROQ_API_KEY env var (https://console.groq.com)`);
+Quick start:
+  npx @redlasha/talk-to whisper-setup   # one-time install
+  npx @redlasha/talk-to whisper-start   # start STT server
+  pip install edge-tts                  # TTS engine`);
 }
 
 switch (command) {
   case "mcp":
     startMcpServer().catch((err) => {
       console.error(`MCP server error: ${err}`);
+      process.exit(1);
+    });
+    break;
+  case "whisper-setup":
+    whisperSetup().catch((err) => {
+      console.error(`Whisper setup failed: ${err}`);
+      process.exit(1);
+    });
+    break;
+  case "whisper-start":
+    whisperStart().catch((err) => {
+      console.error(`Whisper start failed: ${err}`);
       process.exit(1);
     });
     break;

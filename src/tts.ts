@@ -14,15 +14,18 @@ export function checkEdgeTts(): { available: boolean; version?: string; error?: 
 
 export async function speak(text: string, voice: string = DEFAULT_VOICE): Promise<void> {
   return new Promise((resolve, reject) => {
-    // edge-tts outputs mp3 to stdout, pipe directly to sox play
-    const tts = spawn("edge-tts", [
-      "--voice", voice,
-      "--text", text,
-      "--write-media", "-",
-    ], {
-      stdio: ["ignore", "pipe", "pipe"],
-      shell: isWindows,
-    });
+    // edge-tts outputs mp3 to stdout, pipe directly to play
+    const args = ["--voice", voice, "--text", text, "--write-media", "-"];
+
+    // On Windows, spawn with shell: true splits args on spaces.
+    // Use cmd /c with proper quoting to avoid this.
+    const tts = isWindows
+      ? spawn("cmd", ["/c", "edge-tts", ...args.map(a => `"${a}"`)], {
+          stdio: ["ignore", "pipe", "pipe"],
+        })
+      : spawn("edge-tts", args, {
+          stdio: ["ignore", "pipe", "pipe"],
+        });
 
     let stderr = "";
     tts.stderr.on("data", (chunk: Buffer) => { stderr += chunk.toString(); });
