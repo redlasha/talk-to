@@ -1,4 +1,7 @@
 import { spawn, execSync } from "node:child_process";
+import { writeFileSync, unlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { DEFAULT_VOICE } from "./types.js";
 import { playStream } from "./audio.js";
 import { getInstallHint, isWindows } from "./platform.js";
