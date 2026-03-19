@@ -1,0 +1,38 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json",
+  "name": "com.redlasha/talk-to",
+  "description": "Korean voice MCP server - STT/TTS for Claude Code with local Whisper + Edge TTS",
+  "status": "active",
+  "repository": {
+    "url": "https://github.com/redlasha/talk-to",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registry_type": "npm",
+      "registry_base_url": "https://www.npmjs.com",
+      "identifier": "talk-to",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environment_variables": [
+        {
+          "description": "Groq API key for cloud STT fallback (optional if local Whisper is running)",
+          "is_required": false,
+          "format": "string",
+          "is_secret": true,
+          "name": "GROQ_API_KEY"
+        },
+        {
+          "description": "Local Whisper server URL (default: http://localhost:2022)",
+          "is_required": false,
+          "format": "string",
+          "is_secret": false,
+          "name": "WHISPER_URL"
+        }
+      ]
+    }
+  ]
+}

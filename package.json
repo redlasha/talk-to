@@ -1,0 +1,42 @@
+{
+  "name": "talk-to",
+  "version": "0.1.0",
+  "description": "Korean voice MCP server for Claude Code - STT/TTS with local Whisper + Edge TTS",
+  "type": "module",
+  "main": "dist/cli.js",
+  "bin": {
+    "talk-to": "dist/cli.js"
+  },
+  "files": [
+    "dist/"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/cli.ts",
+    "start": "node dist/cli.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "groq-sdk": "^0.15.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  },
+  "keywords": [
+    "mcp",
+    "korean",
+    "voice",
+    "stt",
+    "tts",
+    "claude-code",
+    "whisper",
+    "edge-tts"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/redlasha/talk-to"
+  }
+}

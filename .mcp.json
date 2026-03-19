@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "talk-to": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["talk-to", "mcp"],
+      "env": {
+        "GROQ_API_KEY": ""
+      }
+    }
+  }
+}

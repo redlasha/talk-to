@@ -1,0 +1,19 @@
+{
+  "name": "talk-to",
+  "version": "0.1.0",
+  "description": "Korean voice MCP server - speak and listen in Korean with Claude Code",
+  "author": {
+    "name": "redlasha"
+  },
+  "repository": "https://github.com/redlasha/talk-to",
+  "license": "MIT",
+  "keywords": [
+    "korean",
+    "voice",
+    "stt",
+    "tts",
+    "mcp",
+    "whisper",
+    "edge-tts"
+  ]
+}
