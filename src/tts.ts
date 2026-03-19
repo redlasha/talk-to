@@ -1,13 +1,14 @@
 import { spawn, execSync } from "node:child_process";
 import { DEFAULT_VOICE } from "./types.js";
 import { playStream } from "./audio.js";
+import { getInstallHint, isWindows } from "./platform.js";
 
 export function checkEdgeTts(): { available: boolean; version?: string; error?: string } {
   try {
-    const output = execSync("edge-tts --version 2>&1", { encoding: "utf-8" });
+    const output = execSync("edge-tts --version", { encoding: "utf-8", stdio: ["pipe", "pipe", "pipe"] });
     return { available: true, version: output.trim() || "installed" };
   } catch {
-    return { available: false, error: "edge-tts not found. Install: pip install edge-tts" };
+    return { available: false, error: `edge-tts not found. ${getInstallHint("edge-tts")}` };
   }
 }
 
@@ -20,6 +21,7 @@ export async function speak(text: string, voice: string = DEFAULT_VOICE): Promis
       "--write-media", "-",
     ], {
       stdio: ["ignore", "pipe", "pipe"],
+      shell: isWindows,
     });
 
     let stderr = "";

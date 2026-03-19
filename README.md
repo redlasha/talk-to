@@ -12,57 +12,58 @@ Korean voice MCP server for Claude Code. Speak and listen in Korean.
 
 ### 1. Install system dependencies
 
+**Linux:**
 ```bash
 sudo apt install sox libsox-fmt-all
 pip install edge-tts
 ```
 
-### 2. Install as Claude Code plugin
+**macOS:**
+```bash
+brew install sox
+pip install edge-tts
+```
+
+**Windows:**
+```powershell
+choco install sox
+pip install edge-tts
+```
+
+### 2. Add to Claude Code
 
 ```bash
-claude plugin install github:redlasha/talk-to
+claude mcp add talk-to -- npx -y talk-to mcp
 ```
 
-Or add to `.mcp.json` manually:
-
-```json
-{
-  "mcpServers": {
-    "talk-to": {
-      "type": "stdio",
-      "command": "npx",
-      "args": ["talk-to", "mcp"],
-      "env": {
-        "GROQ_API_KEY": "gsk_YOUR_KEY_HERE"
-      }
-    }
-  }
-}
+With Groq API key (optional cloud STT fallback):
+```bash
+claude mcp add --env GROQ_API_KEY=gsk_xxx talk-to -- npx -y talk-to mcp
 ```
+
+Done. Start a new Claude Code session and the tools are available.
 
 ### 3. STT Backend (choose one)
 
 **Option A: Local Whisper (recommended, free)**
-
 ```bash
-# Install whisper.cpp and run server on port 2022
+# whisper.cpp server on port 2022
 ./whisper-server -m models/ggml-medium.bin -l ko --port 2022
 ```
 
 **Option B: Groq API (cloud fallback)**
-
 ```bash
+# Set via claude mcp add --env, or export directly
 export GROQ_API_KEY=gsk_your_key_here
 ```
 
 ## CLI Commands
 
 ```bash
-talk-to mcp     # Start MCP server
-talk-to check   # Verify dependencies
-talk-to setup   # Print .mcp.json config
-talk-to test    # Quick voice roundtrip test
-talk-to help    # Show help
+npx talk-to check   # Verify dependencies (auto-detects OS)
+npx talk-to test    # Quick voice roundtrip test
+npx talk-to setup   # Print .mcp.json config
+npx talk-to help    # Show help
 ```
 
 ## Korean Voices
@@ -78,6 +79,14 @@ talk-to help    # Show help
 |----------|-------------|----------|
 | `GROQ_API_KEY` | Groq API key for cloud STT | No (if local Whisper) |
 | `WHISPER_URL` | Local Whisper server URL | No (default: `http://localhost:2022`) |
+
+## Platform Support
+
+| Platform | sox | edge-tts | Whisper | Status |
+|----------|-----|----------|---------|--------|
+| Linux (Ubuntu/Debian) | apt | pip | whisper.cpp | Tested |
+| macOS | brew | pip | whisper.cpp | Supported |
+| Windows | choco/scoop | pip | whisper.cpp | Supported |
 
 ## License
 

@@ -1,14 +1,15 @@
 import { spawn, execSync } from "node:child_process";
 import { Readable } from "node:stream";
 import { DEFAULT_MAX_SECONDS } from "./types.js";
+import { getInstallHint, getPlayCommand, getPlayArgs, getKillSignal, isWindows } from "./platform.js";
 
 export function checkSox(): { available: boolean; version?: string; error?: string } {
   try {
-    const output = execSync("sox --version 2>&1", { encoding: "utf-8" });
+    const output = execSync("sox --version", { encoding: "utf-8", stdio: ["pipe", "pipe", "pipe"] });
     const match = output.match(/SoX\s+v?([\d.]+)/i);
     return { available: true, version: match?.[1] ?? "unknown" };
   } catch {
-    return { available: false, error: "sox not found. Install: sudo apt install sox libsox-fmt-all" };
+    return { available: false, error: `sox not found. ${getInstallHint("sox")}` };
   }
 }
 
@@ -29,10 +30,11 @@ export function recordAudio(maxSeconds: number = DEFAULT_MAX_SECONDS): Promise<B
       "silence", "1", "0.1", "3%", "1", "2.0", "5%",
     ], {
       stdio: ["ignore", "pipe", "pipe"],
+      shell: isWindows,
     });
 
     const timeout = setTimeout(() => {
-      proc.kill("SIGTERM");
+      proc.kill(getKillSignal());
     }, maxSeconds * 1000);
 
     proc.stdout.on("data", (chunk: Buffer) => chunks.push(chunk));
@@ -55,28 +57,34 @@ export function recordAudio(maxSeconds: number = DEFAULT_MAX_SECONDS): Promise<B
 
 export function playAudio(buffer: Buffer): Promise<void> {
   return new Promise((resolve, reject) => {
-    const proc = spawn("play", ["-t", "wav", "-"], {
+    const cmd = getPlayCommand();
+    const args = getPlayArgs("wav", true);
+    const proc = spawn(cmd, args, {
       stdio: ["pipe", "ignore", "pipe"],
+      shell: isWindows,
     });
 
     proc.stdin.write(buffer);
     proc.stdin.end();
 
     proc.on("close", () => resolve());
-    proc.on("error", (err) => reject(new Error(`sox play failed: ${err.message}`)));
+    proc.on("error", (err) => reject(new Error(`audio playback failed: ${err.message}`)));
   });
 }
 
 export function playStream(stream: Readable): Promise<void> {
   return new Promise((resolve, reject) => {
-    const proc = spawn("play", ["-t", "mp3", "-"], {
+    const cmd = getPlayCommand();
+    const args = getPlayArgs("mp3", true);
+    const proc = spawn(cmd, args, {
       stdio: ["pipe", "ignore", "pipe"],
+      shell: isWindows,
     });
 
     stream.pipe(proc.stdin);
 
     proc.on("close", () => resolve());
-    proc.on("error", (err) => reject(new Error(`sox play stream failed: ${err.message}`)));
+    proc.on("error", (err) => reject(new Error(`audio playback failed: ${err.message}`)));
     proc.stdin.on("error", () => {}); // ignore EPIPE if play exits early
   });
 }
